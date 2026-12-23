@@ -310,6 +310,7 @@ function BudgetSettings() {
       <div className="btns">
         <button className="btn s" onClick={openSetup}>여행 설정 (날짜·도시·통화·이름)</button>
         <button className="btn s" onClick={openInvite}>일행 초대 링크 보내기</button>
+        <a className="btn s" href={`${import.meta.env.BASE_URL}manual.html`} target="_blank" rel="noreferrer">📖 앱 사용법 보기</a>
       </div>
       <div className="box">
         <Field label="총 목표"><input inputMode="numeric" value={won(cfg.total)} onChange={e => setCfg({ ...cfg, total: num(e.target.value) })} /></Field>
