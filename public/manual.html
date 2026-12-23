@@ -59,6 +59,7 @@
   details p { font-size:14.5px; color:#33496D; margin:0 0 12px; }
   .btn { display:block; text-align:center; background:var(--blue); color:#fff; font-weight:700; text-decoration:none; padding:14px; border-radius:14px; margin:8px 0; font-size:16px; }
   .btn.s { background:var(--cell); color:var(--blue); }
+  nav.toc a.back { background:var(--blue); color:#fff; box-shadow:none; }
   footer { text-align:center; color:var(--muted); font-size:13px; margin-top:30px; }
 </style>
 </head>
@@ -71,6 +72,7 @@
   </div>
 
   <nav class="toc">
+    <a href="./" class="back" onclick="return goApp()">‹ 앱으로 돌아가기</a>
     <a href="#quick">⚡ 빠른 시작</a>
     <a href="#schedule">일정</a>
     <a href="#map">지도</a>
@@ -270,9 +272,17 @@
   <details><summary>폰을 바꾸거나 앱을 지웠어요</summary><p>여행 내용은 GitHub 보관함에 그대로 있어요. 일행에게 초대 링크를 다시 받아 붙여 넣으면 전부 돌아와요.</p></details>
   <details><summary>"누구세요?" 화면이 떠요</summary><p>이 폰을 쓰는 사람 이름을 누르면 돼요. 누가 고쳤는지 기록할 때 쓰여요.</p></details>
 
-  <a class="btn" href="./">앱으로 돌아가기</a>
+  <a class="btn" href="./" onclick="return goApp()">‹ 앱으로 돌아가기</a>
   <a class="btn s" href="guide.html">처음 시작 가이드 (가입 · 연결)</a>
   <footer>미니플랜 · 만든 사람 안수민<br />불편한 점은 캡처해서 알려 주세요 🙏</footer>
 </div>
+<script>
+  // 앱에서 열었으면 뒤로 가기(보던 화면 그대로), 아니면 앱 첫 화면으로
+  function goApp() {
+    var fromApp = document.referrer && new URL(document.referrer).pathname.indexOf('/miniplan-beta/') === 0 && document.referrer.indexOf('.html') < 0;
+    if (fromApp && history.length > 1) { history.back(); return false; }
+    return true;
+  }
+</script>
 </body>
 </html>

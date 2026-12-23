@@ -404,3 +404,7 @@ details.more summary { padding: 13px 14px; font-weight: 600; color: var(--blue);
 .schedule .head { position: relative; }
 .schedule .headbtns { position: absolute; top: 16px; right: 18px; }
 .schedule .head .sub { margin-top: 8px; }
+.invlead { padding-top: 2px; }
+.seg.wide { width: 100%; }
+.seg.wide button { flex: 1; font-size: 13px; padding: 8px 4px; }
+.invmsg { margin: 0; padding: 14px; font-family: inherit; font-size: 13px; line-height: 1.6; white-space: pre-wrap; word-break: break-all; color: var(--navy); max-height: 300px; overflow-y: auto; -webkit-user-select: text; user-select: text; }

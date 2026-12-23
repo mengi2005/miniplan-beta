@@ -147,7 +147,7 @@ export default function Schedule() {
           {Array.from({ length: ROWS }, (_, r) => <span key={r} className="hr" style={{ top: r * RH + 8 }}>{pad((H0 + r) % 24)}</span>)}
           {cells}{blocks}{selCells}
         </div>
-        <p className="hint">빈 칸을 길게 누른 채 끌면 일정이 추가돼요 · <a href={`${import.meta.env.BASE_URL}manual.html`} target="_blank" rel="noreferrer">앱 사용법</a></p>
+        <p className="hint">빈 칸을 길게 누른 채 끌면 일정이 추가돼요 · <a href={`${import.meta.env.BASE_URL}manual.html`}>앱 사용법</a></p>
       </div>
       {sel && (
         <div className="bubble">
