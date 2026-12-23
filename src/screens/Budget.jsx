@@ -216,8 +216,9 @@ function ExpenseSheet({ initial, onClose }) {
   const [e, setE] = useState(() => ({ city: '공통', item: '', category: '기타', currency: B.cfg.currencies.find(c => c !== 'KRW') || 'KRW', amount: '', payer: '', settled: false, memo: '', spent_on: todayIso(), ...initial }));
   const set = p => setE(v => ({ ...v, ...p }));
   // 환율: 이 지출에 고정 (처음엔 지금 설정 환율, 카드·출금 환율로 고칠 수 있음)
-  const [rate, setRate] = useState(() => (initial.rate != null ? String(initial.rate) : String(B.nowRate(initial.currency || e.currency) || '')));
-  const [touched, setTouched] = useState(initial.rate != null);
+  // 예전에 적은(환율 없는) 지출은 설정 환율 그대로 보여 줌 → 열었다 저장해도 금액이 바뀌지 않게
+  const [rate, setRate] = useState(() => (initial.rate != null ? String(initial.rate) : String((initial.id ? B.rate : B.nowRate)(initial.currency || e.currency) || '')));
+  const [touched, setTouched] = useState(initial.rate != null || Boolean(initial.id));
   // 창을 연 뒤에 최신 환율이 도착하면 (직접 고치지 않았을 때만) 채워 넣기
   useEffect(() => { if (!touched) setRate(String(B.nowRate(e.currency) || '')); }, [B.liveAt]);
   const foreign = e.currency && e.currency !== 'KRW';
