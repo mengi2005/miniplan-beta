@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>미니플랜 시작 가이드</title>
+<link rel="icon" href="icon-192.png" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<style>
+  :root { --bg:#F5FAFF; --cell:#E8F2FC; --blue:#2F6BFF; --navy:#16325C; --muted:#7B8DA8; --line:#E3ECF7; --warn:#E2557A; --green:#1D8A63; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--navy); font-family:'Pretendard Variable',Pretendard,-apple-system,sans-serif; line-height:1.6; -webkit-text-size-adjust:100%; }
+  .wrap { max-width:560px; margin:0 auto; padding:28px 18px 60px; }
+  .hero { text-align:center; margin-bottom:22px; }
+  .hero img { width:84px; height:84px; border-radius:22px; box-shadow:0 10px 26px rgba(47,107,255,.25); }
+  h1 { font-size:26px; margin:12px 0 4px; }
+  .sub { color:var(--muted); font-size:15px; margin:0; }
+  .who { display:flex; gap:8px; margin:18px 0 6px; }
+  .who a { flex:1; text-align:center; padding:12px 8px; border-radius:14px; background:#fff; color:var(--blue); font-weight:700; text-decoration:none; font-size:15px; box-shadow:0 1px 0 var(--line); }
+  h2 { font-size:19px; margin:34px 4px 10px; }
+  .card { background:#fff; border-radius:18px; padding:16px 16px 14px; margin-bottom:12px; }
+  .step { display:flex; gap:12px; align-items:flex-start; }
+  .num { flex:none; width:30px; height:30px; border-radius:50%; background:var(--blue); color:#fff; font-weight:800; display:flex; align-items:center; justify-content:center; font-size:15px; margin-top:1px; }
+  .step h3 { margin:2px 0 6px; font-size:17px; }
+  .step p, .step li { font-size:15px; color:#33496D; margin:0 0 6px; }
+  .step ol { padding-left:20px; margin:4px 0 8px; }
+  .step li { margin-bottom:5px; }
+  .btn { display:block; text-align:center; background:var(--blue); color:#fff; font-weight:700; text-decoration:none; padding:14px; border-radius:14px; margin:10px 0 4px; font-size:16px; }
+  .btn.s { background:var(--cell); color:var(--blue); }
+  b.en { background:var(--cell); border-radius:6px; padding:0 6px; font-weight:700; color:var(--navy); white-space:nowrap; }
+  .tip { background:#EEF7EE; color:var(--green); border-radius:12px; padding:10px 12px; font-size:14px; margin-top:8px; }
+  .warn { background:#FDECF1; color:var(--warn); border-radius:12px; padding:10px 12px; font-size:14px; margin-top:8px; }
+  .time { color:var(--muted); font-size:13px; font-weight:600; margin-left:6px; }
+  details { background:#fff; border-radius:16px; padding:4px 16px; margin-bottom:10px; }
+  summary { font-weight:700; padding:12px 0; cursor:pointer; font-size:15px; }
+  details p { font-size:14.5px; color:#33496D; margin:0 0 12px; }
+  footer { text-align:center; color:var(--muted); font-size:13px; margin-top:30px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <img src="icon-192.png" alt="" />
+    <h1>미니플랜 시작 가이드</h1>
+    <p class="sub">둘이 함께 쓰는 여행 일정 앱 · 아이폰 사파리용</p>
+  </div>
+
+  <div class="card">
+    <p style="margin:0;font-size:15px">둘 중 <b>한 사람만</b> 여행을 만들고, 다른 사람은 초대 링크로 들어오면 돼요. 누가 무엇을 하는지 골라 주세요.</p>
+    <div class="who">
+      <a href="#maker">🧳 여행을 만드는 사람</a>
+      <a href="#partner">💌 초대받은 사람</a>
+    </div>
+  </div>
+
+  <h2 id="maker">🧳 여행을 만드는 사람 <span class="time">처음 한 번 · 약 10분</span></h2>
+  <p class="sub" style="margin:0 4px 12px">여행 내용은 내 GitHub 계정의 비공개 보관함에 저장돼요. 나와 짝꿍만 볼 수 있어요. GitHub는 무료예요.</p>
+
+  <div class="card"><div class="step"><div class="num">1</div><div>
+    <h3>GitHub 가입하기</h3>
+    <p>이미 계정이 있으면 2번으로 넘어가세요.</p>
+    <ol>
+      <li>아래 버튼을 눌러 이메일, 비밀번호, 아이디(영어)를 넣어요.</li>
+      <li>이메일로 온 숫자 코드를 넣으면 가입 끝이에요.</li>
+    </ol>
+    <a class="btn" href="https://github.com/signup" target="_blank" rel="noreferrer">GitHub 가입하기</a>
+    <div class="tip">💡 화면이 영어로 나와도 괜찮아요. 이 가이드에서 누를 버튼 이름을 <b class="en">이렇게</b> 표시해 둘게요.</div>
+  </div></div></div>
+
+  <div class="card"><div class="step"><div class="num">2</div><div>
+    <h3>여행 보관함 만들기</h3>
+    <p>버튼을 누르면 이름과 "비공개"가 이미 채워져 있어요.</p>
+    <ol>
+      <li>이름이 <b class="en">miniplan-data</b>, 공개 범위가 <b class="en">Private</b>인지 확인해요.</li>
+      <li>맨 아래 초록색 <b class="en">Create repository</b>를 눌러요.</li>
+    </ol>
+    <a class="btn" href="https://github.com/new?name=miniplan-data&visibility=private&description=%EB%AF%B8%EB%8B%88%ED%94%8C%EB%9E%9C+%EC%97%AC%ED%96%89+%EB%8D%B0%EC%9D%B4%ED%84%B0" target="_blank" rel="noreferrer">보관함 만들기</a>
+    <div class="warn">⚠️ 꼭 <b>Private(비공개)</b>로 만들어 주세요. Public이면 누구나 여행 내용을 볼 수 있어요.</div>
+  </div></div></div>
+
+  <div class="card"><div class="step"><div class="num">3</div><div>
+    <h3>열쇠(토큰) 만들기</h3>
+    <p>앱이 보관함에 저장할 수 있게 해 주는 열쇠예요. 버튼을 누르면 이름, 기간(1년), 권한이 이미 채워져 있어요. <b>딱 한 군데만</b> 직접 고르면 돼요.</p>
+    <ol>
+      <li>가운데쯤 <b class="en">Repository access</b>에서 <b class="en">Only select repositories</b>를 눌러요.</li>
+      <li><b class="en">Select repositories</b>를 눌러 <b class="en">miniplan-data</b>를 골라요.</li>
+      <li>그 아래 <b class="en">Permissions</b>에 <b class="en">Contents</b>가 <b class="en">Read and write</b>로 되어 있는지 확인해요. (이미 되어 있어요)</li>
+      <li>맨 아래 <b class="en">Generate token</b>을 누르고, 한 번 더 뜨는 <b class="en">Generate token</b>도 눌러요.</li>
+      <li><b>github_pat_</b>으로 시작하는 긴 글자 옆의 복사 버튼(📋)을 눌러요.</li>
+    </ol>
+    <a class="btn" href="https://github.com/settings/personal-access-tokens/new?name=miniplan&description=%EB%AF%B8%EB%8B%88%ED%94%8C%EB%9E%9C+%EC%95%B1+%EC%97%B0%EA%B2%B0%EC%9A%A9&expires_in=366&contents=write" target="_blank" rel="noreferrer">열쇠 만들기</a>
+    <div class="warn">⚠️ 이 열쇠는 이 화면을 벗어나면 <b>다시 볼 수 없어요</b>. 복사한 뒤 메모 앱에 잠깐 붙여 두면 안전해요. 다른 사람에게는 보여 주지 마세요.</div>
+  </div></div></div>
+
+  <div class="card"><div class="step"><div class="num">4</div><div>
+    <h3>미니플랜을 홈 화면에 추가하기</h3>
+    <ol>
+      <li>아래 버튼으로 미니플랜을 <b>사파리</b>에서 열어요.</li>
+      <li>화면 아래 공유 버튼(□↑)을 누르고 <b>홈 화면에 추가</b>를 눌러요.</li>
+    </ol>
+    <a class="btn" href="./" target="_blank" rel="noreferrer">미니플랜 열기</a>
+  </div></div></div>
+
+  <div class="card"><div class="step"><div class="num">5</div><div>
+    <h3>열쇠 붙여 넣고 여행 만들기</h3>
+    <ol>
+      <li>홈 화면에 생긴 <b>미니플랜</b> 아이콘을 눌러요.</li>
+      <li><b>처음 시작해요 (여행 만들기)</b>를 누르고, 3번에서 복사한 열쇠를 붙여 넣은 뒤 <b>연결하기</b>.</li>
+      <li>여행 이름, 날짜, 두 사람 이름, 머무는 도시, 쓰는 돈(통화)을 차례로 넣으면 끝!</li>
+    </ol>
+  </div></div></div>
+
+  <div class="card"><div class="step"><div class="num">6</div><div>
+    <h3>짝꿍 초대하기</h3>
+    <ol>
+      <li>앱에서 <b>예산</b> 탭 → <b>설정</b> → <b>짝꿍 초대 링크 보내기</b>.</li>
+      <li><b>카톡 등으로 보내기</b>를 눌러 짝꿍에게 보내요.</li>
+    </ol>
+    <div class="warn">⚠️ 초대 링크는 집 열쇠 같은 거예요. 짝꿍에게만 보내고 단톡방이나 SNS에는 올리지 마세요.</div>
+  </div></div></div>
+
+  <h2 id="partner">💌 초대받은 사람 <span class="time">약 2분 · 가입 필요 없음</span></h2>
+
+  <div class="card"><div class="step"><div class="num">1</div><div>
+    <h3>링크 열고 홈 화면에 추가</h3>
+    <ol>
+      <li>카톡으로 받은 링크를 눌러요. 사파리로 열려요.</li>
+      <li>화면 아래 공유 버튼(□↑) → <b>홈 화면에 추가</b>.</li>
+    </ol>
+  </div></div></div>
+
+  <div class="card"><div class="step"><div class="num">2</div><div>
+    <h3>홈 화면 앱에서 링크 붙여 넣기</h3>
+    <ol>
+      <li>카톡으로 돌아가 받은 링크를 <b>길게 눌러 복사</b>해요.</li>
+      <li>홈 화면의 <b>미니플랜</b>을 열고 <b>초대 링크를 받았어요</b> → 붙여 넣기 → <b>들어가기</b>.</li>
+      <li>내 이름을 누르면 끝!</li>
+    </ol>
+    <div class="tip">💡 홈 화면 앱은 사파리와 저장 공간이 따로라서, 처음 한 번만 링크를 붙여 넣어야 해요.</div>
+  </div></div></div>
+
+  <h2>자주 묻는 것</h2>
+  <details><summary>둘이 동시에 고쳐도 괜찮아요?</summary><p>네. 고친 내용은 몇 초 안에 저장되고, 상대 폰에는 30초 안에 보여요. 앱을 다시 열면 바로 새로고침돼요.</p></details>
+  <details><summary>인터넷이 안 될 때도 써요?</summary><p>한 번 본 일정과 지도는 볼 수 있어요. 인터넷이 없을 때 고친 내용은 연결되면 자동으로 저장돼요.</p></details>
+  <details><summary>"링크(열쇠)가 만료됐어요"가 떠요</summary><p>열쇠는 1년 동안 쓸 수 있어요. 기간이 끝났다면 여행을 만든 사람이 3번을 다시 해서 새 열쇠를 붙여 넣고, 짝꿍에게 새 초대 링크를 보내 주세요.</p></details>
+  <details><summary>폰을 바꾸거나 앱을 지웠어요</summary><p>여행 내용은 GitHub 보관함에 그대로 있어요. 짝꿍에게 초대 링크를 다시 받아서 붙여 넣으면 돼요.</p></details>
+  <details><summary>장소 검색이 안 돼요</summary><p>영어나 현지 이름으로 쳐 보세요(예: Tokyo Tower). 한국어는 유명한 곳만 찾아지고 띄어쓰기에 따라 결과가 달라요. 그래도 없으면 지도 탭에서 그 자리를 길게 눌러 추가할 수 있어요.</p></details>
+
+  <footer>미니플랜 베타 · 불편한 점은 앱을 알려 준 사람에게 말해 주세요 🙂</footer>
+</div>
+</body>
+</html>
