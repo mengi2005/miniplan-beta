@@ -14,6 +14,7 @@ export const Icon = {
   calendar: () => <svg viewBox="0 0 24 24" {...S}><rect x="3.5" y="5" width="17" height="15" rx="4" /><path d="M8 3v4M16 3v4" /><circle cx="8.5" cy="14" r="1" fill="currentColor" /><circle cx="12" cy="14" r="1" fill="currentColor" /><circle cx="15.5" cy="14" r="1" fill="currentColor" /></svg>,
   search: () => <svg viewBox="0 0 24 24" {...S}><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4 4" /></svg>,
   upload: () => <svg viewBox="0 0 24 24" {...S} strokeWidth="2.6"><path d="M12 16V5M7 9.5l5-5 5 5M5 19h14" /></svg>,
+  users: () => <svg viewBox="0 0 24 24" {...S}><circle cx="9" cy="8.5" r="3.2" /><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5" /><path d="M15.5 5.6a3 3 0 010 5.8M17.5 14.3c1.7.6 2.7 2.2 3 4.7" /></svg>,
   gear: () => <svg viewBox="0 0 24 24" {...S}><circle cx="12" cy="12" r="3" /><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8" /></svg>,
   nav: () => <svg viewBox="0 0 24 24" {...S}><path d="M4 11l16-7-7 16-2-7z" /></svg>,
   edit: () => <svg viewBox="0 0 24 24" {...S}><path d="M4 20h4L19 9l-4-4L4 16z" /></svg>,

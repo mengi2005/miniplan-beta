@@ -14,7 +14,7 @@ const LONG_PRESS = 260;
 
 export default function Schedule() {
   const { data, days, stayFor } = useStore();
-  const { date, setDate, openSetup } = useNav();
+  const { date, setDate, openSetup, openInvite } = useNav();
   const [sheet, setSheet] = useState(null);
   const [pickDay, setPickDay] = useState(false);
   const [sel, setSel] = useState(null);
@@ -128,10 +128,11 @@ export default function Schedule() {
           <h2>{fmtLong(date)}</h2>
           <div className="sub">
             <span className="pill">Day {idx + 1}</span>
-            {stay ? `${stay.city}${stay.lodging ? ` · ${stay.lodging}` : ''}` : ''}
+            {stay && <span className="stay">{stay.city}{stay.lodging ? ` · ${stay.lodging}` : ''}</span>}
           </div>
         </div>
         <div className="headbtns">
+          <button className="invitebtn" onClick={openInvite} aria-label="일행 초대"><Icon.users />초대</button>
           <button className="roundbtn sm" onClick={openSetup} aria-label="여행 설정"><Icon.gear /></button>
           <button className="roundbtn sm" disabled={idx <= 0} onClick={() => setDate(days[idx - 1])} aria-label="이전 날"><Icon.left /></button>
           <button className="roundbtn" onClick={() => setPickDay(true)} aria-label="날짜 고르기"><Icon.calendar /></button>
