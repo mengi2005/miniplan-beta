@@ -16,7 +16,9 @@ export function useBudget() {
   const cfg = { ...saved, people, cities: ['공통', '도시 간 이동', ...cities], cityDays: Object.fromEntries(cities.map(c => [c, saved.cityDays[c] ?? cityNights[c] ?? 0])) };
   return useMemo(() => {
     const rate = c => (c && c !== 'KRW' ? Number(cfg.rates[c]) || 0 : 1);
-    const krw = e => Number(e.amount || 0) * rate(e.currency);
+    // 지출마다 적을 때의 환율을 같이 저장 → 나중에 설정 환율이 바뀌어도 이미 쓴 돈은 그대로
+    const rateOf = e => (!e.currency || e.currency === 'KRW' ? 1 : Number(e.rate) || rate(e.currency));
+    const krw = e => Number(e.amount || 0) * rateOf(e);
     const ex = data.expenses;
     const spent = ex.reduce((s, e) => s + krw(e), 0);
     const named = EXPENSE_CATS.filter(c => c !== '기타');
@@ -28,7 +30,7 @@ export function useBudget() {
     const foodSpent = city => ex.filter(e => e.city === city && e.category === '식비').reduce((s, e) => s + krw(e), 0);
     const cityOf = d => stayFor(d)?.city;
     const today = days.includes(todayIso()) ? todayIso() : days[0];
-    return { cfg, rate, krw, spent, targets, byCat, foodBudget, foodSpent, cityOf, today };
+    return { cfg, rate, rateOf, krw, spent, targets, byCat, foodBudget, foodSpent, cityOf, today };
   }, [data.expenses, JSON.stringify(cfg), days, stayFor]);
 }
 
@@ -100,7 +102,7 @@ function Food() {
                   {r.list.map(e => (
                     <button key={e.id} className="xrow" onClick={() => setEditing(e)}>
                       <span className="xl"><b>{e.item || '식비'}</b><small>{e.spent_on || ''}{e.payer ? ` · ${e.payer}` : ''}</small></span>
-                      <span className="xr"><b>{won(B.krw(e))}원</b>{e.currency && e.currency !== 'KRW' && <small>{e.currency} {Number(e.amount).toLocaleString()}</small>}</span>
+                      <span className="xr"><b>{won(B.krw(e))}원</b>{e.currency && e.currency !== 'KRW' && <small>{e.currency} {Number(e.amount).toLocaleString()} · {Number(B.rateOf(e)).toLocaleString('ko-KR', { maximumFractionDigits: 2 })}</small>}</span>
                     </button>
                   ))}
                   <button className="btn s" onClick={() => setEditing({ city: r.c, category: '식비' })}>+ {r.c} 식비 기록</button>
@@ -173,8 +175,8 @@ function ExpenseList() {
     .sort((a, b) => (b.spent_on || '').localeCompare(a.spent_on || '') || (b.updated_at || '').localeCompare(a.updated_at || ''));
 
   function exportCsv() {
-    const head = ['도시', '항목', '분류', '통화', '금액', '결제자', '정산', '메모', '날짜', '원화'];
-    const rows = data.expenses.map(e => [e.city, e.item, e.category, e.currency, e.amount, e.payer, e.settled ? '정산완료' : '', e.memo, e.spent_on || '', Math.round(B.krw(e))]);
+    const head = ['도시', '항목', '분류', '통화', '금액', '환율', '결제자', '정산', '메모', '날짜', '원화'];
+    const rows = data.expenses.map(e => [e.city, e.item, e.category, e.currency, e.amount, B.rateOf(e), e.payer, e.settled ? '정산완료' : '', e.memo, e.spent_on || '', Math.round(B.krw(e))]);
     const csv = '﻿' + [head, ...rows].map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
@@ -208,9 +210,13 @@ function ExpenseSheet({ initial, onClose }) {
   const isNew = !initial.id;
   const [e, setE] = useState(() => ({ city: '공통', item: '', category: '기타', currency: B.cfg.currencies.find(c => c !== 'KRW') || 'KRW', amount: '', payer: '', settled: false, memo: '', spent_on: todayIso(), ...initial }));
   const set = p => setE(v => ({ ...v, ...p }));
+  // 환율: 이 지출에 고정 (처음엔 지금 설정 환율, 카드·출금 환율로 고칠 수 있음)
+  const [rate, setRate] = useState(() => (initial.rate != null ? String(initial.rate) : String(B.rate(initial.currency || e.currency) || '')));
+  const foreign = e.currency && e.currency !== 'KRW';
   function save() {
     if (!Number(e.amount)) { notify('금액을 입력해 주세요'); return; }
-    upsert('expenses', { ...e, id: e.id || uid(), amount: Number(e.amount) });
+    if (foreign && !Number(rate)) { notify('환율을 입력해 주세요'); return; }
+    upsert('expenses', { ...e, id: e.id || uid(), amount: Number(e.amount), rate: foreign ? Number(rate) : null });
     onClose();
   }
   return (
@@ -219,9 +225,10 @@ function ExpenseSheet({ initial, onClose }) {
       <div className="box">
         <Field label="금액">
           <input className="big" inputMode="decimal" value={e.amount === '' ? '' : Number(String(e.amount).replace(/,/g, '')).toLocaleString('ko-KR', { maximumFractionDigits: 2 }) + (String(e.amount).endsWith('.') ? '.' : '')} onChange={x => set({ amount: x.target.value.replace(/[^\d.]/g, '') })} placeholder="0" />
-          <select value={e.currency} onChange={x => set({ currency: x.target.value })}>{[...new Set([...B.cfg.currencies, e.currency])].map(c => <option key={c}>{c}</option>)}</select>
+          <select value={e.currency} onChange={x => { set({ currency: x.target.value }); setRate(String(B.rate(x.target.value) || '')); }}>{[...new Set([...B.cfg.currencies, e.currency])].map(c => <option key={c}>{c}</option>)}</select>
         </Field>
-        <div className="row muted">원화 약 {won(Number(e.amount || 0) * B.rate(e.currency))}원</div>
+        {foreign && <Field label="환율"><input inputMode="decimal" value={rate} onChange={x => setRate(x.target.value.replace(/[^\d.]/g, ''))} placeholder="1단위당 원" /></Field>}
+        <div className="row muted">원화 {won(Number(e.amount || 0) * (foreign ? Number(rate) || 0 : 1))}원{foreign ? ' · 이 지출은 이 환율로 고정돼요. 카드·출금 환율이 다르면 고쳐 주세요' : ''}</div>
       </div>
       {e.booking_id && <p className="muted pad small">예약 "{e.item}"에서 자동으로 만든 기록이에요. 금액·통화·결제자는 예약에서 고치면 여기에도 반영돼요. (정산완료·메모는 여기서 고쳐도 돼요)</p>}
       <div className="box"><div className="row wrap">{EXPENSE_CATS.map(c => <button key={c} className={`chip ${e.category === c ? 'on' : ''}`} onClick={() => set({ category: c })}>{c}</button>)}</div></div>
@@ -290,7 +297,7 @@ function Settle() {
 }
 
 function BudgetSettings() {
-  const { saveSetting, notify, setting } = useStore();
+  const { saveSetting, notify, setting, data, upsert } = useStore();
   const { openSetup, openInvite } = useNav();
   const B = useBudget();
   const [cfg, setCfg] = useState(() => JSON.parse(JSON.stringify(B.cfg)));
@@ -299,6 +306,7 @@ function BudgetSettings() {
   const etc = cfg.total - named.reduce((s, c) => s + Number(cfg.targets[c] || 0), 0);
   const num = v => Number(String(v).replace(/[^\d.]/g, '')) || 0;
   const others = cfg.currencies.filter(c => c !== 'KRW');
+  const unlocked = data.expenses.filter(x => x.currency && x.currency !== 'KRW' && !Number(x.rate) && B.rate(x.currency));
   async function loadRates() {
     setLoading(true);
     try { const got = await fetchRates(others); setCfg(c => ({ ...c, rates: { ...c.rates, ...got } })); notify('오늘 환율을 불러왔어요. 저장을 눌러 주세요'); }
@@ -325,7 +333,8 @@ function BudgetSettings() {
           {others.map(c => (
             <Field key={c} label={`${c} ${currencyName(c)}`}><input inputMode="decimal" value={cfg.rates[c] ?? ''} onChange={e => setCfg({ ...cfg, rates: { ...cfg.rates, [c]: e.target.value } })} /></Field>
           ))}
-          <div className="row muted small">통화를 더하거나 빼려면 위의 "여행 설정"에서 바꿔요.</div>
+          <div className="row muted small">이 환율은 새로 적는 지출에만 들어가요. 이미 적은 지출은 적을 때 환율 그대로라 결산이 바뀌지 않아요. 통화를 더하거나 빼려면 위의 "여행 설정"에서 바꿔요.</div>
+          {unlocked.length > 0 && <div className="row"><span className="muted small">환율이 고정되지 않은 예전 지출 {unlocked.length}건</span><button className="chip right" onClick={() => { if (confirm(`예전 지출 ${unlocked.length}건에 지금 저장된 환율을 고정할까요?`)) { unlocked.forEach(x => upsert('expenses', { ...x, rate: B.rate(x.currency) })); notify('환율을 고정했어요'); } }}>지금 환율로 고정</button></div>}
         </div>
       )}
       {Object.keys(cfg.cityDays).length > 0 && (

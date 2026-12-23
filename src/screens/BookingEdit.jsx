@@ -46,7 +46,7 @@ export default function BookingEdit({ initial, onClose, onDeleted }) {
         // 지출 기록에 자동으로 (정산 여부·메모 등 지출에서 고친 건 그대로 둠)
         expense_id = expense_id || uid();
         const city = stayFor(b.date)?.city || place(b.place_id)?.city || old?.city || '공통';
-        upsert('expenses', { settled: false, memo: '', ...(old || {}), id: expense_id, booking_id: id, item: b.title.trim(), category: EXP_CAT[b.category] || '기타', currency: b.currency, amount, payer: b.payer, city, spent_on: old?.spent_on || b.date || todayIso() });
+        upsert('expenses', { settled: false, memo: '', ...(old || {}), id: expense_id, booking_id: id, item: b.title.trim(), category: EXP_CAT[b.category] || '기타', currency: b.currency, amount, rate: b.currency === 'KRW' ? null : (old && old.currency === b.currency && Number(old.rate)) || B.rate(b.currency), payer: b.payer, city, spent_on: old?.spent_on || b.date || todayIso() });
       } else if (old) { remove('expenses', old.id); expense_id = null; }
       upsert('bookings', { ...b, ...fileInfo, id, title: b.title.trim(), amount: amount || '', expense_id });
       onClose();
@@ -104,7 +104,7 @@ export default function BookingEdit({ initial, onClose, onDeleted }) {
             onChange={e => set({ amount: e.target.value.replace(/[^\d.]/g, '') })} placeholder="0" />
           <select value={b.currency} onChange={e => set({ currency: e.target.value })}>{[...new Set([...curs, b.currency])].map(c => <option key={c}>{c}</option>)}</select>
         </Field>
-        {amountNum(b.amount) > 0 && b.currency !== 'KRW' && <div className="row muted small">원화 약 {won(amountNum(b.amount) * B.rate(b.currency))}원</div>}
+        {amountNum(b.amount) > 0 && b.currency !== 'KRW' && <div className="row muted small">원화 약 {won(amountNum(b.amount) * B.rate(b.currency))}원 (지금 환율 {B.rate(b.currency)} · 저장하면 지출에 고정)</div>}
         <Field label="결제">
           <span className="row-inline wrap">{people.map(p => <button key={p} className={`chip ${b.payer === p ? 'on' : ''}`} onClick={() => set({ payer: b.payer === p ? '' : p })}>{p}</button>)}</span>
         </Field>
