@@ -209,7 +209,7 @@
 
   <!-- 예산 -->
   <h2 id="budget"><span class="ic">💰</span>예산</h2>
-  <p class="lead">외화로 적어도 원화로 바꿔 합계를 보여 줘요. 위쪽 다섯 칸으로 나뉘어 있어요.</p>
+  <p class="lead">외화로 적어도 원화로 바꿔 합계를 보여 줘요. 위쪽 여섯 칸(요약·식비·지출 기록·정산·환율·설정)으로 나뉘어 있어요.</p>
   <div class="shots">
     <figure><img src="manual/budget.jpg" alt="예산 요약" loading="lazy" /><figcaption><b>요약</b> 남은 예산·분류별</figcaption></figure>
     <figure><img src="manual/expenses.jpg" alt="지출 기록" loading="lazy" /><figcaption><b>지출 기록</b> 원화·외화 함께</figcaption></figure>
@@ -224,7 +224,7 @@
   </div>
   <div class="shots">
     <figure><img src="manual/expense-new.jpg" alt="지출 기록 창의 환율" loading="lazy" /><figcaption><b>최신 환율</b>이 자동으로 들어가요</figcaption></figure>
-    <figure><img src="manual/budget-settings.jpg" alt="예산 설정의 환율" loading="lazy" /><figcaption><b>설정</b> 최신 환율 불러오기</figcaption></figure>
+    <figure><img src="manual/rates.jpg" alt="환율 탭" loading="lazy" /><figcaption><b>환율</b> 탭 최신·기본 환율</figcaption></figure>
   </div>
   <div class="card">
     <h3>환율</h3>
@@ -232,8 +232,9 @@
       <li>앱을 켜 두면 <b>10분마다 최신 환율</b>을 자동으로 확인해요. 지출 창에 <b>최종 업데이트</b> 시각이 보여요.</li>
       <li>외화 지출을 저장하면 <b>그때 환율이 그 지출에 고정</b>돼요. 나중에 환율이 바뀌어도 이미 쓴 돈·정산은 그대로예요.</li>
       <li>카드 명세서나 출금 환율이 다르면 지출을 눌러 <b>환율 칸</b>을 고쳐 주세요. 실제로 나간 돈 기준이 가장 정확해요.</li>
-      <li>예산 → 설정의 <b class="k">최신 환율 불러오기</b>는 여행 중에도 언제든 누를 수 있어요. 인터넷이 없을 땐 여기 저장된 환율을 써요.</li>
-      <li>예전에 적어 환율이 고정되지 않은 지출이 있으면 설정에 <b class="k">지금 환율로 고정</b> 버튼이 보여요.</li>
+      <li>예산 → <b class="k">환율</b> 탭에서 통화별 최신 환율과 최종 업데이트 시각을 한눈에 봐요. <b class="k">지금 다시 확인</b>은 여행 중 언제든 누를 수 있어요.</li>
+      <li>같은 탭의 <b>기본 환율</b>은 인터넷이 없을 때(비행기·지하철 등) 쓰는 값이에요. <b class="k">최신 환율로 채우기</b>를 누르거나 직접 고치면 바로 저장돼요.</li>
+      <li>기본 환율을 바꿔도 이미 적은 지출은 그대로예요. 예전에 적어 환율이 고정되지 않은 지출이 있으면 <b class="k">지금 환율로 고정</b> 버튼이 보여요.</li>
     </ul>
     <div class="tip">💡 지출 기록 목록엔 <b>EUR 13 · 1,433</b>처럼 금액과 그 지출의 환율이 함께 보이고, CSV에도 환율 칸이 들어가요.</div>
   </div>
@@ -244,7 +245,8 @@
       <li><b class="k">식비</b> — 도시별 식비 예산과 남은 돈. 지금 있는 도시에 <b>지금</b> 표시, 넘으면 빨간색</li>
       <li><b class="k">지출 기록</b> — 도시별로 걸러 보기, 지출마다 환율 표시, <b>엑셀(CSV)로 내보내기</b></li>
       <li><b class="k">정산</b> — 아래 참고</li>
-      <li><b class="k">설정</b> — 총예산, 분류별 목표, 환율(<b>최신 환율 불러오기</b>), 도시별 일수, 여행 설정, 일행 초대, 이 사용법</li>
+      <li><b class="k">환율</b> — 최신 환율(10분마다 자동)과 인터넷이 없을 때 쓰는 기본 환율. 위 <b>환율</b> 참고</li>
+      <li><b class="k">설정</b> — 총예산, 분류별 목표, 도시별 일수, 여행 설정, 일행 초대, 이 사용법</li>
     </ul>
   </div>
   <div class="shots one">
@@ -287,7 +289,7 @@
   <!-- FAQ -->
   <h2 id="faq"><span class="ic">❓</span>궁금해요</h2>
   <details><summary>날짜나 도시가 바뀌었어요</summary><p><b>일정</b> 위 톱니바퀴(또는 예산 → 설정 → 여행 설정)에서 날짜, 사람, 도시·숙소, 통화를 언제든 바꿀 수 있어요. 이미 적은 일정·지출은 그대로 있어요.</p></details>
-  <details><summary>환율은 어떻게 정해져요?</summary><p>앱을 켜 두면 <b>10분마다 최신 환율</b>을 자동으로 확인해서, 새로 적는 지출에 넣어 줘요. 지출 창에 최종 업데이트 시각이 보여요. 지출을 저장하면 <b>그때 환율이 그 지출에 고정</b>돼서, 나중에 환율이 바뀌어도 이미 쓴 돈은 바뀌지 않아요. 카드 명세서나 출금 환율이 다르면 지출을 눌러 환율을 고쳐 주세요. 인터넷이 없을 땐 예산 → 설정의 환율을 써요.</p></details>
+  <details><summary>환율은 어떻게 정해져요?</summary><p>앱을 켜 두면 <b>10분마다 최신 환율</b>을 자동으로 확인해서, 새로 적는 지출에 넣어 줘요. 예산 → <b>환율</b> 탭에서 통화별 환율과 최종 업데이트 시각을 볼 수 있어요. 지출을 저장하면 <b>그때 환율이 그 지출에 고정</b>돼서, 나중에 환율이 바뀌어도 이미 쓴 돈은 바뀌지 않아요. 카드 명세서나 출금 환율이 다르면 지출을 눌러 환율을 고쳐 주세요. 인터넷이 없을 땐 환율 탭의 <b>기본 환율</b>을 써요.</p></details>
   <details><summary>한국어로 검색이 안 돼요</summary><p>띄어쓰기를 바꿔 보세요 (예: 도쿄타워 → 도쿄 타워). 그래도 없으면 영어나 현지어 이름으로 찾거나, 지도 탭에서 그 자리를 길게 눌러 추가해요.</p></details>
   <details><summary>실수로 지웠어요</summary><p>지운 건 되돌리기가 없어요. 지우기 전에 한 번 더 물어보니 그때 잘 확인해 주세요.</p></details>
   <details><summary>폰을 바꾸거나 앱을 지웠어요</summary><p>여행 내용은 GitHub 보관함에 그대로 있어요. 일행에게 초대 링크를 다시 받아 붙여 넣으면 전부 돌아와요.</p></details>

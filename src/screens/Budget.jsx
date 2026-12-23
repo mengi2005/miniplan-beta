@@ -46,7 +46,7 @@ export default function Budget() {
     <div className="budget">
       <header className="head"><div><h2>예산</h2><div className="sub">{n}인 기준 · 원화 환산</div></div></header>
       <div className="seg2">
-        {[['summary', '요약'], ['food', '식비'], ['list', '지출 기록'], ['settle', '정산'], ['settings', '설정']].map(([k, l]) => (
+        {[['summary', '요약'], ['food', '식비'], ['list', '지출 기록'], ['settle', '정산'], ['rates', '환율'], ['settings', '설정']].map(([k, l]) => (
           <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>
         ))}
       </div>
@@ -54,6 +54,7 @@ export default function Budget() {
       {tab === 'food' && <Food />}
       {tab === 'list' && <ExpenseList />}
       {tab === 'settle' && <Settle />}
+      {tab === 'rates' && <Rates />}
       {tab === 'settings' && <BudgetSettings />}
     </div>
   );
@@ -306,27 +307,69 @@ function Settle() {
   );
 }
 
-function BudgetSettings() {
+// 환율 탭: 최신 환율(자동)과 인터넷이 없을 때 쓰는 기본 환율
+function Rates() {
   const { saveSetting, notify, setting, data, upsert } = useStore();
+  const { openSetup } = useNav();
+  const B = useBudget();
+  const live = useLiveRates();
+  const [rates, setRates] = useState(() => ({ ...B.cfg.rates }));
+  const [loading, setLoading] = useState(false);
+  const others = (B.cfg.currencies || []).filter(c => c !== 'KRW');
+  const unlocked = data.expenses.filter(x => x.currency && x.currency !== 'KRW' && !Number(x.rate) && B.rate(x.currency));
+  const fmt = v => Number(v).toLocaleString('ko-KR', { maximumFractionDigits: 4 });
+  async function check() {
+    if (!navigator.onLine) { notify('인터넷이 없어서 기본 환율을 써요'); return; }
+    setLoading(true);
+    try { await refreshLiveRates(true); notify('최신 환율을 확인했어요'); } catch { notify('환율을 불러오지 못했어요'); }
+    setLoading(false);
+  }
+  function save(next) {
+    const clean = Object.fromEntries(Object.entries(next).map(([k, v]) => [k, Number(v) || 0]));
+    if (others.every(c => clean[c] === B.rate(c))) return;
+    // 기본 환율을 바꾸기 전에, 환율 없이 적힌 예전 지출은 지금 환율로 고정 → 이미 쓴 돈이 바뀌지 않게
+    unlocked.forEach(x => upsert('expenses', { ...x, rate: B.rate(x.currency) }));
+    saveSetting('budget', { ...(setting('budget') || {}), rates: clean });
+  }
+  if (!others.length) return (
+    <div className="list"><Empty>외화 통화가 없어요.<br />여행 설정에서 쓸 통화를 더하면 여기서 환율을 관리해요.</Empty><button className="btn s" onClick={openSetup}>⚙️ 여행 설정</button></div>
+  );
+  return (
+    <div className="list">
+      <div className="box">
+        <div className="row"><b>최신 환율</b><span className="muted small">&nbsp;10분마다 자동</span><button className="chip right" onClick={check} disabled={loading}>{loading ? '확인 중…' : '지금 다시 확인'}</button></div>
+        {others.map(c => (
+          <div key={c} className="field"><span className="k">{c} {currencyName(c)}</span><span className="right"><b>{liveRate(live, c) ? fmt(liveRate(live, c)) + '원' : '—'}</b></span></div>
+        ))}
+        <div className="row muted small">{live?.updated ? fmtUpdated(live) : '아직 받아 온 환율이 없어요. 인터넷에 연결되면 자동으로 받아 와요.'}</div>
+        <div className="row muted small">새로 적는 지출·예약에는 이 환율이 자동으로 들어가고, 저장하는 순간 그 지출에 고정돼요. 이미 적은 지출은 바뀌지 않아요.</div>
+      </div>
+      <div className="box">
+        <div className="row"><b>기본 환율</b><span className="muted small">&nbsp;인터넷이 없을 때</span><button className="chip right" disabled={!live?.perKrw} onClick={() => { const got = Object.fromEntries(others.map(c => [c, liveRate(live, c)]).filter(([, v]) => v)); const next = { ...rates, ...got }; setRates(next); save(next); notify('최신 환율을 기본 환율로 저장했어요'); }}>최신 환율로 채우기</button></div>
+        {others.map(c => (
+          <Field key={c} label={`${c} ${currencyName(c)}`}><input inputMode="decimal" value={rates[c] ?? ''} onChange={e => setRates({ ...rates, [c]: e.target.value.replace(/[^\d.]/g, '') })} onBlur={() => save(rates)} placeholder="1단위당 원" /></Field>
+        ))}
+        <div className="row muted small">최신 환율을 못 받아 올 때(비행기·지하철 등) 새 지출에 이 값을 써요. 고치면 바로 저장돼요.</div>
+      </div>
+      {unlocked.length > 0 && (
+        <div className="box">
+          <div className="row"><span className="muted small">환율이 고정되지 않은 예전 지출 {unlocked.length}건</span><button className="chip right" onClick={() => { if (confirm(`예전 지출 ${unlocked.length}건에 지금 기본 환율을 고정할까요?`)) { unlocked.forEach(x => upsert('expenses', { ...x, rate: B.rate(x.currency) })); notify('환율을 고정했어요'); } }}>지금 환율로 고정</button></div>
+        </div>
+      )}
+      <p className="muted pad small">💡 카드 명세서나 출금 환율이 다르면 <b>지출 기록</b>에서 그 지출을 눌러 환율을 고쳐 주세요. 통화를 더하거나 빼려면 설정 → 여행 설정에서 바꿔요.</p>
+      <div className="spacer" />
+    </div>
+  );
+}
+
+function BudgetSettings() {
+  const { saveSetting, notify, setting } = useStore();
   const { openSetup, openInvite } = useNav();
   const B = useBudget();
   const [cfg, setCfg] = useState(() => JSON.parse(JSON.stringify(B.cfg)));
-  const [loading, setLoading] = useState(false);
   const named = EXPENSE_CATS.filter(c => c !== '기타');
   const etc = cfg.total - named.reduce((s, c) => s + Number(cfg.targets[c] || 0), 0);
   const num = v => Number(String(v).replace(/[^\d.]/g, '')) || 0;
-  const others = cfg.currencies.filter(c => c !== 'KRW');
-  const unlocked = data.expenses.filter(x => x.currency && x.currency !== 'KRW' && !Number(x.rate) && B.rate(x.currency));
-  async function loadRates() {
-    setLoading(true);
-    try {
-      const st = await refreshLiveRates(true);
-      const got = Object.fromEntries(others.map(c => [c, liveRate(st, c)]).filter(([, v]) => v));
-      setCfg(c => ({ ...c, rates: { ...c.rates, ...got } }));
-      notify('최신 환율을 불러왔어요. 저장을 눌러 주세요');
-    } catch { notify('환율을 불러오지 못했어요'); }
-    setLoading(false);
-  }
   return (
     <div className="list">
       <div className="btns col">
@@ -341,16 +384,6 @@ function BudgetSettings() {
         ))}
         <div className="row muted">기타·예비비 {won(etc)}원 (총 목표에서 나머지)</div>
       </div>
-      {others.length > 0 && (
-        <div className="box">
-          <div className="row"><b>환율 (1단위당 원)</b><button className="chip right" onClick={loadRates} disabled={loading}>{loading ? '불러오는 중…' : '최신 환율 불러오기'}</button></div>
-          {others.map(c => (
-            <Field key={c} label={`${c} ${currencyName(c)}`}><input inputMode="decimal" value={cfg.rates[c] ?? ''} onChange={e => setCfg({ ...cfg, rates: { ...cfg.rates, [c]: e.target.value } })} /></Field>
-          ))}
-          <div className="row muted small">새 지출에는 10분마다 자동으로 받아 오는 최신 환율이 들어가요{B.liveAt ? ` (${B.liveAt})` : ''}. 인터넷이 없을 땐 여기 환율을 써요. 이미 적은 지출은 적을 때 환율 그대로라 결산이 바뀌지 않아요. 통화를 더하거나 빼려면 위의 "여행 설정"에서 바꿔요.</div>
-          {unlocked.length > 0 && <div className="row"><span className="muted small">환율이 고정되지 않은 예전 지출 {unlocked.length}건</span><button className="chip right" onClick={() => { if (confirm(`예전 지출 ${unlocked.length}건에 지금 저장된 환율을 고정할까요?`)) { unlocked.forEach(x => upsert('expenses', { ...x, rate: B.rate(x.currency) })); notify('환율을 고정했어요'); } }}>지금 환율로 고정</button></div>}
-        </div>
-      )}
       {Object.keys(cfg.cityDays).length > 0 && (
         <div className="box">
           <div className="row"><b>도시별 머무는 일수</b><span className="muted right">식비 예산 나누기용</span></div>
@@ -361,9 +394,8 @@ function BudgetSettings() {
         </div>
       )}
       <button className="btn p" onClick={() => {
-        const rates = Object.fromEntries(Object.entries(cfg.rates).map(([k, v]) => [k, Number(v) || 0]));
         const prev = setting('budget') || {};
-        saveSetting('budget', { ...prev, total: cfg.total, targets: cfg.targets, rates, cityDays: cfg.cityDays }); notify('설정을 저장했어요');
+        saveSetting('budget', { ...prev, total: cfg.total, targets: cfg.targets, cityDays: cfg.cityDays }); notify('설정을 저장했어요');
       }}>설정 저장</button>
       <div className="spacer" />
     </div>
