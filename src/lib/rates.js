@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 
-// 오늘 환율 자동 불러오기: 앱을 열 때(1시간마다) 받아 두고, 새 지출의 기본 환율로 씀
+// 최신 환율 자동 불러오기: 앱을 열 때와 켜 둔 동안 10분마다 확인해서, 새 지출의 기본 환율로 씀
 // 지출에는 적는 순간의 환율이 고정되므로, 여기 값이 바뀌어도 이미 적은 지출은 그대로
 const KEY = 'mpb-live-rates';
-const TTL = 60 * 60 * 1000;
+const TTL = 10 * 60 * 1000;
+let timer = null;
 const subs = new Set();
 let state = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch { return null; } })();
 let loading = null;
@@ -35,15 +36,16 @@ export function useLiveRates() {
   useEffect(() => {
     subs.add(setS);
     refreshLiveRates().catch(() => {});
+    if (!timer) timer = setInterval(() => refreshLiveRates(true).catch(() => {}), TTL);
+    const onVisible = () => { if (document.visibilityState === 'visible') refreshLiveRates().catch(() => {}); };
+    document.addEventListener('visibilitychange', onVisible);
     const onOnline = () => refreshLiveRates().catch(() => {});
     window.addEventListener('online', onOnline);
-    return () => { subs.delete(setS); window.removeEventListener('online', onOnline); };
+    return () => { subs.delete(setS); window.removeEventListener('online', onOnline); document.removeEventListener('visibilitychange', onVisible); };
   }, []);
   return s;
 }
 
-export const fmtUpdated = s => {
-  if (!s?.updated) return '';
-  const d = new Date(s.updated);
-  return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-};
+const hm = t => { const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+// 최종 업데이트: 환율 제공처가 값을 바꾼 시각 · 앱이 마지막으로 확인한 시각
+export const fmtUpdated = s => (s?.updated ? `최종 업데이트 ${hm(s.updated)} · 확인 ${hm(s.at).split(' ')[1]}` : '');

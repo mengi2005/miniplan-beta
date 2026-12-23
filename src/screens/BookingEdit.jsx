@@ -104,7 +104,7 @@ export default function BookingEdit({ initial, onClose, onDeleted }) {
             onChange={e => set({ amount: e.target.value.replace(/[^\d.]/g, '') })} placeholder="0" />
           <select value={b.currency} onChange={e => set({ currency: e.target.value })}>{[...new Set([...curs, b.currency])].map(c => <option key={c}>{c}</option>)}</select>
         </Field>
-        {amountNum(b.amount) > 0 && b.currency !== 'KRW' && <div className="row muted small">원화 약 {won(amountNum(b.amount) * B.nowRate(b.currency))}원 (오늘 환율 {B.nowRate(b.currency)} · 저장하면 지출에 고정)</div>}
+        {amountNum(b.amount) > 0 && b.currency !== 'KRW' && <div className="row muted small">원화 약 {won(amountNum(b.amount) * B.nowRate(b.currency))}원 (최신 환율 {B.nowRate(b.currency)} · 저장하면 지출에 고정)</div>}
         <Field label="결제">
           <span className="row-inline wrap">{people.map(p => <button key={p} className={`chip ${b.payer === p ? 'on' : ''}`} onClick={() => set({ payer: b.payer === p ? '' : p })}>{p}</button>)}</span>
         </Field>

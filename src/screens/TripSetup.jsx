@@ -38,7 +38,7 @@ export default function TripSetup({ first, onDone, onCancel }) {
 
   async function loadRates(list = currencies) {
     setLoadingRates(true);
-    try { const got = await fetchRates(list); setRates(r => ({ ...r, ...got })); notify('오늘 환율을 불러왔어요'); }
+    try { const got = await fetchRates(list); setRates(r => ({ ...r, ...got })); notify('최신 환율을 불러왔어요'); }
     catch { notify('환율을 불러오지 못했어요. 직접 입력해 주세요'); }
     setLoadingRates(false);
   }
@@ -149,7 +149,7 @@ export default function TripSetup({ first, onDone, onCancel }) {
         </div>
         {others.length > 0 && (
           <div className="box">
-            <div className="row"><b>환율 (1단위 = 몇 원)</b><button className="chip right" onClick={() => loadRates()} disabled={loadingRates}>{loadingRates ? '불러오는 중…' : '오늘 환율 불러오기'}</button></div>
+            <div className="row"><b>환율 (1단위 = 몇 원)</b><button className="chip right" onClick={() => loadRates()} disabled={loadingRates}>{loadingRates ? '불러오는 중…' : '최신 환율 불러오기'}</button></div>
             {others.map(c => (
               <Field key={c} label={c}><input inputMode="decimal" value={rates[c] ?? ''} onChange={e => setRates({ ...rates, [c]: e.target.value.replace(/[^\d.]/g, '') })} placeholder="예: 1450" /><span className="muted">원</span></Field>
             ))}
