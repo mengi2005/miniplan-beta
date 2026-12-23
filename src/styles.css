@@ -392,3 +392,4 @@ details.more summary { padding: 13px 14px; font-weight: 600; color: var(--blue);
 .row-inline.wrap { flex-wrap: wrap; justify-content: flex-end; }
 .pad-row.wrap { flex-wrap: wrap; }
 .settle-card b.move { display: block; font-size: 19px; margin: 2px 0; }
+.login .ok { color: var(--green, #1D8A63); font-weight: 700; font-size: 14px; text-align: center; }

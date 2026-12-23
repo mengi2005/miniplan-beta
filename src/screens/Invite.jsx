@@ -8,7 +8,7 @@ export default function Invite({ onClose }) {
   const others = people.filter(p => p !== me);
   const other = others.length === 1 ? others[0] : '일행';
   const link = getKey() ? inviteLink() : '';
-  const text = `${others.length > 1 ? '다들' : other}, 미니플랜에서 "${trip?.name || '여행'}" 같이 짜자! 링크를 열어서 홈 화면에 추가한 다음, 홈 화면 앱에서 이 링크를 붙여 넣으면 돼.`;
+  const text = `${others.length > 1 ? '다들' : other}, 미니플랜에서 "${trip?.name || '여행'}" 같이 짜자! 아이폰은 링크를 열어 홈 화면에 추가한 다음 홈 화면 앱에 이 링크를 붙여 넣고, 안드로이드는 링크를 크롬으로 열면 바로 들어가져.`;
 
   async function share() {
     try { await navigator.share({ title: '미니플랜 초대', text, url: link }); }
@@ -34,10 +34,15 @@ export default function Invite({ onClose }) {
           <p className="warn pad small">⚠️ 이 링크는 집 열쇠 같은 거예요. {others.length > 1 ? `${others.join(', ')}` : other}에게만 보내고, 단톡방이나 SNS에는 올리지 마세요.</p>
           <div className="box">
             <div className="row"><b>{others.length > 1 ? '받은 사람이 할 일' : `${other}가 할 일`}</b></div>
+            <div className="row small"><b>🍎 아이폰</b></div>
             <div className="row small">1. 카톡에서 링크를 눌러 열기 (사파리로 열려요)</div>
             <div className="row small">2. 아래 공유 버튼(□↑) → <b>홈 화면에 추가</b></div>
             <div className="row small">3. 카톡의 링크를 길게 눌러 <b>복사</b></div>
             <div className="row small">4. 홈 화면의 미니플랜 열기 → "초대 링크를 받았어요" → 붙여 넣기 → 자기 이름 누르기</div>
+            <div className="row small"><b>🤖 안드로이드</b></div>
+            <div className="row small">1. 카톡에서 링크를 눌러 열기 (크롬으로 열려요) → 바로 연결돼요</div>
+            <div className="row small">2. 자기 이름 누르기</div>
+            <div className="row small">3. 크롬 ⋮ → <b>홈 화면에 추가</b>(또는 앱 설치). 다시 붙여 넣을 필요 없어요</div>
           </div>
         </>
       )}

@@ -1,8 +1,6 @@
 import { useEffect, useState } from 'react';
 import { parseKey, parseRepo, setConn, clearKey, checkAccess, findRepo } from '../lib/github';
-
-const standalone = window.navigator.standalone || window.matchMedia?.('(display-mode: standalone)').matches;
-const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
+import { standalone, isIOS, isAndroid, canPrompt, onPromptChange, promptInstall } from '../lib/platform';
 const GUIDE = `${import.meta.env.BASE_URL}guide.html`;
 
 const LINKS = {
@@ -52,7 +50,9 @@ const NEW_STEPS = [
 export default function Welcome({ onDone }) {
   const [mode, setModeRaw] = useState(() => sessionStorage.getItem('mpb-wmode') || null); // null | 'invite' | 'new'
   const [step, setStepRaw] = useState(() => Number(sessionStorage.getItem('mpb-wstep') || 0));
-  const [skipInstall, setSkipInstall] = useState(() => !isIOS || standalone || sessionStorage.getItem('mpb-skipinstall'));
+  const [skipInstall, setSkipInstall] = useState(() => !(isIOS || isAndroid) || standalone || sessionStorage.getItem('mpb-skipinstall'));
+  const [can, setCan] = useState(canPrompt);
+  useEffect(() => onPromptChange(setCan), []);
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
@@ -90,7 +90,29 @@ export default function Welcome({ onDone }) {
 
   const head = <><img src={`${import.meta.env.BASE_URL}icon-192.png`} alt="" className="login-icon" /><h1>미니플랜</h1></>;
 
-  // 0) 아이폰 사파리: 먼저 홈 화면에 추가 (홈 화면 앱은 저장 공간이 따로라서)
+  const skip = () => { sessionStorage.setItem('mpb-skipinstall', '1'); setSkipInstall(true); };
+
+  // 0-1) 안드로이드: 크롬에서 앱 설치 (크롬과 설치한 앱은 저장 공간을 같이 써서 언제 설치해도 괜찮음)
+  if (!skipInstall && isAndroid) return (
+    <div className="login">
+      {head}
+      <p>함께 쓰는 여행 일정 앱이에요. (1~6명)<br /><b>먼저 홈 화면에 설치</b>해 주세요.</p>
+      {can ? (
+        <button className="btn p" onClick={async () => { if (await promptInstall()) setMsg('설치했어요! 홈 화면의 미니플랜 아이콘으로 열어 주세요.'); }}>📲 미니플랜 앱 설치하기</button>
+      ) : (
+        <div className="wsteps">
+          <div><span>1</span>크롬 오른쪽 위 <b>⋮</b> 메뉴 누르기</div>
+          <div><span>2</span><b>홈 화면에 추가</b> 또는 <b>앱 설치</b> → <b>설치</b></div>
+          <div><span>3</span>홈 화면에 생긴 <b>미니플랜</b> 아이콘으로 열기</div>
+        </div>
+      )}
+      {msg && <p className="ok">{msg}</p>}
+      <p className="muted small">크롬에서 열어 주세요. 삼성 인터넷이면 아래 메뉴 ≡ → 현재 페이지 추가 → 홈 화면이에요.</p>
+      <button className="linkbtn center" onClick={skip}>그냥 브라우저에서 쓸게요 ›</button>
+    </div>
+  );
+
+  // 0-2) 아이폰 사파리: 먼저 홈 화면에 추가 (홈 화면 앱은 저장 공간이 따로라서)
   if (!skipInstall) return (
     <div className="login">
       {head}
@@ -101,7 +123,7 @@ export default function Welcome({ onDone }) {
         <div><span>3</span>홈 화면에 생긴 <b>미니플랜</b> 아이콘으로 열기</div>
       </div>
       <p className="muted small">공유 버튼이 안 보이면 화면을 살짝 위로 올려 보세요.</p>
-      <button className="linkbtn center" onClick={() => { sessionStorage.setItem('mpb-skipinstall', '1'); setSkipInstall(true); }}>그냥 사파리에서 쓸게요 ›</button>
+      <button className="linkbtn center" onClick={skip}>그냥 사파리에서 쓸게요 ›</button>
     </div>
   );
 

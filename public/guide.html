@@ -34,6 +34,11 @@
   details { background:#fff; border-radius:16px; padding:4px 16px; margin-bottom:10px; }
   summary { font-weight:700; padding:12px 0; cursor:pointer; font-size:15px; }
   details p { font-size:14.5px; color:#33496D; margin:0 0 12px; }
+  .os { display:flex; gap:6px; background:var(--cell); padding:4px; border-radius:14px; margin:4px 0 6px; }
+  .os button { flex:1; border:0; background:transparent; padding:10px; border-radius:11px; font:inherit; font-weight:800; font-size:15px; color:var(--muted); }
+  .os button.on { background:#fff; color:var(--blue); box-shadow:0 1px 4px rgba(22,50,92,.1); }
+  .ostip { text-align:center; margin-bottom:14px; }
+  body.ios .and, body.and .ios { display:none !important; }
   footer { text-align:center; color:var(--muted); font-size:13px; margin-top:30px; }
 </style>
 </head>
@@ -42,11 +47,17 @@
   <div class="hero">
     <img src="icon-192.png" alt="" />
     <h1>미니플랜 시작 가이드</h1>
-    <p class="sub">함께 쓰는 여행 일정 앱 (1~6명) · 아이폰 사파리용</p>
+    <p class="sub">함께 쓰는 여행 일정 앱 (1~6명) · 아이폰 · 안드로이드</p>
   </div>
 
+  <div class="os" role="tablist">
+    <button data-os="ios" onclick="setOS('ios')">🍎 아이폰</button>
+    <button data-os="and" onclick="setOS('and')">🤖 안드로이드</button>
+  </div>
+  <p class="sub ostip"><span class="ios">아이폰은 <b>사파리</b>로 열어 주세요.</span><span class="and">안드로이드는 <b>크롬</b>으로 열어 주세요.</span></p>
+
   <div class="card">
-    <p style="margin:0;font-size:15px">둘 중 <b>한 사람만</b> 여행을 만들고, 다른 사람은 초대 링크로 들어오면 돼요. 누가 무엇을 하는지 골라 주세요.</p>
+    <p style="margin:0;font-size:15px">일행 중 <b>한 사람만</b> 여행을 만들고, 나머지는 초대 링크로 들어오면 돼요. 누가 무엇을 하는지 골라 주세요.</p>
     <div class="who">
       <a href="#maker">🧳 여행을 만드는 사람</a>
       <a href="#partner">💌 초대받은 사람</a>
@@ -94,10 +105,16 @@
 
   <div class="card"><div class="step"><div class="num">4</div><div>
     <h3>미니플랜을 홈 화면에 추가하기</h3>
-    <ol>
+    <ol class="ios">
       <li>아래 버튼으로 미니플랜을 <b>사파리</b>에서 열어요.</li>
-      <li>화면 아래 공유 버튼(□↑)을 누르고 <b>홈 화면에 추가</b>를 눌러요.</li>
+      <li>화면 아래 공유 버튼(□↑)을 누르고 <b>홈 화면에 추가</b> → <b>추가</b>.</li>
     </ol>
+    <ol class="and">
+      <li>아래 버튼으로 미니플랜을 <b>크롬</b>에서 열어요.</li>
+      <li><b>📲 미니플랜 앱 설치하기</b> 버튼이 보이면 누르고 <b>설치</b>.</li>
+      <li>버튼이 없으면 오른쪽 위 <b>⋮</b> → <b>홈 화면에 추가</b>(또는 <b>앱 설치</b>) → <b>설치</b>.</li>
+    </ol>
+    <div class="tip and">💡 삼성 인터넷이라면 아래 메뉴 ≡ → <b>현재 페이지 추가</b> → <b>홈 화면</b>이에요.</div>
     <a class="btn" href="./" target="_blank" rel="noreferrer">미니플랜 열기</a>
   </div></div></div>
 
@@ -105,7 +122,7 @@
     <h3>열쇠 붙여 넣고 여행 만들기</h3>
     <ol>
       <li>홈 화면에 생긴 <b>미니플랜</b> 아이콘을 눌러요.</li>
-      <li><b>처음 시작해요 (여행 만들기)</b>를 누르고, 3번에서 복사한 열쇠를 붙여 넣은 뒤 <b>연결하기</b>.</li>
+      <li><b>🧳 여행을 새로 만들어요</b> → 앱 안내대로 넘기다가 마지막에 3번에서 복사한 열쇠를 붙여 넣고 <b>연결하기</b>.</li>
       <li>여행 이름, 날짜, 함께 가는 사람(1~6명) 이름, 머무는 도시, 쓰는 돈(통화)을 차례로 넣으면 끝!</li>
     </ol>
   </div></div></div>
@@ -122,24 +139,36 @@
   <h2 id="partner">💌 초대받은 사람 <span class="time">약 2분 · 가입 필요 없음</span></h2>
 
   <div class="card"><div class="step"><div class="num">1</div><div>
-    <h3>링크 열고 홈 화면에 추가</h3>
-    <ol>
+    <h3 class="ios">링크 열고 홈 화면에 추가</h3>
+    <h3 class="and">링크 열기 · 바로 연결돼요</h3>
+    <ol class="ios">
       <li>카톡으로 받은 링크를 눌러요. 사파리로 열려요.</li>
       <li>화면 아래 공유 버튼(□↑) → <b>홈 화면에 추가</b>.</li>
+    </ol>
+    <ol class="and">
+      <li>카톡으로 받은 링크를 눌러요. 크롬으로 열리면서 <b>바로 연결</b>돼요.</li>
+      <li>내 이름을 눌러요.</li>
     </ol>
   </div></div></div>
 
   <div class="card"><div class="step"><div class="num">2</div><div>
-    <h3>홈 화면 앱에서 링크 붙여 넣기</h3>
-    <ol>
+    <h3 class="ios">홈 화면 앱에서 링크 붙여 넣기</h3>
+    <h3 class="and">홈 화면에 설치하기</h3>
+    <ol class="ios">
       <li>카톡으로 돌아가 받은 링크를 <b>길게 눌러 복사</b>해요.</li>
       <li>홈 화면의 <b>미니플랜</b>을 열고 <b>초대 링크를 받았어요</b> → 붙여 넣기 → <b>들어가기</b>.</li>
       <li>내 이름을 누르면 끝!</li>
     </ol>
-    <div class="tip">💡 홈 화면 앱은 사파리와 저장 공간이 따로라서, 처음 한 번만 링크를 붙여 넣어야 해요.</div>
+    <div class="tip ios">💡 아이폰은 홈 화면 앱과 사파리의 저장 공간이 따로라서, 처음 한 번만 링크를 붙여 넣어야 해요.</div>
+    <ol class="and">
+      <li>화면 위에 뜨는 <b>설치하기</b>를 누르거나, 크롬 <b>⋮</b> → <b>홈 화면에 추가</b>(또는 <b>앱 설치</b>).</li>
+      <li>홈 화면의 <b>미니플랜</b>을 열면 끝! 링크를 다시 붙여 넣을 필요 없어요.</li>
+    </ol>
   </div></div></div>
 
   <h2>자주 묻는 것</h2>
+  <details><summary>일행끼리 아이폰·안드로이드가 섞여 있어도 돼요?</summary><p>네. 같은 여행을 아이폰과 안드로이드에서 함께 보고 고칠 수 있어요. 각자 자기 폰에 맞는 방법(위쪽 🍎/🤖)으로 들어오면 돼요.</p></details>
+  <details><summary>앱이 새로 바뀌면 어떻게 해요?</summary><p>따로 할 일 없어요. 앱을 완전히 껐다 다시 켜면 새 버전으로 바뀌어요. 여행 내용은 그대로예요.</p></details>
   <details><summary>여럿이 동시에 고쳐도 괜찮아요?</summary><p>네. 고친 내용은 몇 초 안에 저장되고, 상대 폰에는 30초 안에 보여요. 앱을 다시 열면 바로 새로고침돼요.</p></details>
   <details><summary>인터넷이 안 될 때도 써요?</summary><p>한 번 본 일정과 지도는 볼 수 있어요. 인터넷이 없을 때 고친 내용은 연결되면 자동으로 저장돼요.</p></details>
   <details><summary>"링크(열쇠)가 만료됐어요"가 떠요</summary><p>열쇠는 1년 동안 쓸 수 있어요. 기간이 끝났다면 여행을 만든 사람이 3번을 다시 해서 새 열쇠를 붙여 넣고, 일행에게 새 초대 링크를 보내 주세요.</p></details>
@@ -149,5 +178,9 @@
   <a class="btn" href="manual.html">📖 연결이 끝났다면: 앱 사용법 보기</a>
   <footer>미니플랜 베타 · 불편한 점은 앱을 알려 준 사람에게 말해 주세요 🙂</footer>
 </div>
+<script>
+  function setOS(o) { document.body.classList.remove('ios', 'and'); document.body.classList.add(o); document.querySelectorAll('.os button').forEach(b => b.classList.toggle('on', b.dataset.os === o)); }
+  setOS(/Android/i.test(navigator.userAgent) ? 'and' : 'ios');
+</script>
 </body>
 </html>

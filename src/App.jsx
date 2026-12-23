@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import { initKeyFromUrl, getKey, inviteLink } from './lib/github';
+import { standalone, isIOS, isAndroid, canPrompt, onPromptChange, promptInstall } from './lib/platform';
 import { StoreProvider, useStore, getMe } from './lib/store';
 import TripSetup from './screens/TripSetup';
 import Invite from './screens/Invite';
@@ -114,14 +115,26 @@ function Gate() {
 // 카톡 안 브라우저로 열면 사파리로 넘김 (홈 화면 추가는 사파리에서만 됨)
 const inKakao = /KAKAOTALK/i.test(navigator.userAgent);
 if (inKakao) location.href = `kakaotalk://web/openExternal?url=${encodeURIComponent(location.href)}`;
-const standalone = window.navigator.standalone || window.matchMedia?.('(display-mode: standalone)').matches;
-const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
 
-// 사파리에서 쓰는 중이면: 홈 화면에 추가하라는 안내 (한 번 닫으면 안 보임)
+// 브라우저에서 쓰는 중이면: 홈 화면에 추가하라는 안내 (한 번 닫으면 안 보임)
 function InstallTip() {
   const { notify } = useStore();
-  const [show, setShow] = useState(() => isIOS && !standalone && !localStorage.getItem('mpb-tip'));
+  const [show, setShow] = useState(() => (isIOS || isAndroid) && !standalone && !localStorage.getItem('mpb-tip'));
+  const [can, setCan] = useState(canPrompt);
+  useEffect(() => onPromptChange(setCan), []);
   if (!show) return null;
+  const close = () => { localStorage.setItem('mpb-tip', '1'); setShow(false); };
+  // 안드로이드: 크롬과 설치한 앱이 저장 공간을 같이 써서 링크를 다시 붙여 넣을 필요 없음
+  if (isAndroid) return (
+    <div className="installtip">
+      <b>홈 화면에 설치하면 앱처럼 써요</b>
+      <span>{can ? '아래 "설치하기"를 누르면 홈 화면에 미니플랜 아이콘이 생겨요.' : '크롬 오른쪽 위 ⋮ → "홈 화면에 추가" 또는 "앱 설치". 지금 연결 그대로 이어져요.'}</span>
+      <div className="tipbtns">
+        {can && <button onClick={async () => { if (await promptInstall()) close(); }}>설치하기</button>}
+        <button onClick={close}>닫기</button>
+      </div>
+    </div>
+  );
   return (
     <div className="installtip">
       <b>홈 화면에 추가하면 앱처럼 써요</b>
