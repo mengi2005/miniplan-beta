@@ -362,10 +362,28 @@ details.more summary { padding: 13px 14px; font-weight: 600; color: var(--blue);
 .guide-link { color: var(--blue); font-weight: 600; font-size: 14px; margin-top: 6px; text-decoration: none; }
 .login code { background: var(--cell); padding: 1px 5px; border-radius: 5px; font-size: 13px; }
 .linkbox { font-size: 12px; color: var(--muted); word-break: break-all; background: var(--cell); padding: 10px; border-radius: 10px; width: 100%; }
-.installtip { position: fixed; left: 12px; right: 12px; bottom: calc(var(--tab-h, 64px) + 12px + env(safe-area-inset-bottom)); z-index: 1150; background: var(--navy); color: #fff; border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; box-shadow: 0 8px 24px rgba(22,50,92,.3); }
+.installtip { position: fixed; left: 12px; right: 12px; top: calc(10px + env(safe-area-inset-top)); z-index: 1150; background: var(--navy); color: #fff; border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; box-shadow: 0 8px 24px rgba(22,50,92,.3); }
 .installtip b { font-size: 14px; }
 .installtip span { font-size: 12.5px; opacity: .9; line-height: 1.45; }
 .installtip .tipbtns { display: flex; gap: 16px; justify-content: flex-end; margin-top: 4px; }
 .installtip button { color: #9ED6FA; font-weight: 700; font-size: 13px; }
 .login .who { display: flex; gap: 10px; }
 .login .who .btn { flex: 1; width: auto; min-width: 0; }
+
+/* ---------- 베타: 앱 안 시작 안내 ---------- */
+.linkbtn.center { text-align: center; margin-top: 4px; }
+.wsteps { display: flex; flex-direction: column; gap: 10px; text-align: left; background: #fff; border-radius: 16px; padding: 14px; }
+.wsteps div { display: flex; gap: 10px; align-items: center; font-size: 15px; color: #33496D; }
+.wsteps span { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--blue); color: #fff; font-weight: 800; display: flex; align-items: center; justify-content: center; font-size: 13px; }
+.login.wguide { justify-content: flex-start; padding-top: calc(28px + env(safe-area-inset-top)); text-align: left; }
+.wguide h2 { font-size: 24px; margin: 0; color: var(--navy); }
+.wguide .wbody { background: #fff; border-radius: 16px; padding: 14px 16px; }
+.wguide .wbody p { margin: 0 0 8px; font-size: 15px; color: #33496D; }
+.wguide .wbody ol { padding-left: 20px; margin: 4px 0 8px; }
+.wguide .wbody li { font-size: 15px; color: #33496D; margin-bottom: 6px; line-height: 1.5; }
+.wguide .wbody .tip { background: #EEF7EE; color: #1D8A63; border-radius: 10px; padding: 8px 10px; font-size: 13.5px; margin: 6px 0 0; }
+.wguide .wbody .warn { background: #FDECF1; color: var(--warn); border-radius: 10px; padding: 8px 10px; font-size: 13.5px; margin: 6px 0 0; }
+.wguide b.en { background: var(--cell); border-radius: 5px; padding: 0 5px; color: var(--navy); white-space: nowrap; }
+.wguide a.btn { text-decoration: none; }
+.wnav { display: flex; justify-content: space-between; margin-top: 6px; }
+.wnav .linkbtn { text-decoration: none; font-size: 14px; }
