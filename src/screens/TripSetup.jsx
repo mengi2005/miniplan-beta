@@ -21,11 +21,12 @@ export default function TripSetup({ first, onDone, onCancel }) {
   const [step, setStep] = useState(0);
   const [loadingRates, setLoadingRates] = useState(false);
   const set = p => setT(v => ({ ...v, ...p }));
+  const EX = ['예: 지수', '예: 민호', '예: 서연', '예: 도윤', '예: 하은', '예: 준우'];
   const num = v => Number(String(v).replace(/[^\d]/g, '')) || 0;
 
   const steps = [
     { title: '어떤 여행인가요?', body: basics, ok: () => t.name.trim() && t.start && t.end && t.start <= t.end, why: '여행 이름과 날짜를 확인해 주세요' },
-    { title: '누구와 가나요?', body: people, ok: () => t.people.every(p => p.trim()) && t.people[0].trim() !== t.people[1].trim(), why: '두 사람 이름을 서로 다르게 적어 주세요' },
+    { title: '누구와 가나요?', body: people, ok: () => t.people.every(p => p.trim()) && new Set(t.people.map(p => p.trim())).size === t.people.length, why: '이름을 모두, 서로 다르게 적어 주세요' },
     { title: '어느 도시에 머무나요?', body: stays, ok: () => staysOk(), why: '도시를 하나 이상 넣고, 날짜가 여행 기간 안인지 확인해 주세요' },
     { title: '어떤 돈을 쓰나요?', body: money, ok: () => currencies.every(c => c === 'KRW' || Number(rates[c]) > 0), why: '고른 통화의 환율을 넣어 주세요' },
   ];
@@ -74,19 +75,33 @@ export default function TripSetup({ first, onDone, onCancel }) {
     );
   }
 
+  // 인원 수 바꾸기: 적어 둔 이름은 남기고 칸만 늘리거나 줄임
+  function setCount(n) {
+    const p = t.people.slice(0, n);
+    while (p.length < n) p.push('');
+    set({ people: p });
+    if (myIdx >= n) setMyIdx(0);
+  }
+
   function people() {
     return (
       <div className="box">
-        {[0, 1].map(i => (
-          <Field key={i} label={i === 0 ? '첫 번째' : '두 번째'}>
-            <input value={t.people[i]} onChange={e => { const p = [...t.people]; p[i] = e.target.value; set({ people: p }); }} placeholder={i === 0 ? '예: 지수' : '예: 민호'} />
+        <div className="row"><b>몇 명이 가나요?</b></div>
+        <div className="row-inline pad-row wrap">
+          {[1, 2, 3, 4, 5, 6].map(n => <button key={n} className={`chip ${t.people.length === n ? 'on' : ''}`} onClick={() => setCount(n)}>{n}명</button>)}
+        </div>
+        {t.people.map((name, i) => (
+          <Field key={i} label={`${i + 1}번째`}>
+            <input value={name} onChange={e => { const p = [...t.people]; p[i] = e.target.value; set({ people: p }); }} placeholder={EX[i]} />
           </Field>
         ))}
-        <div className="row"><b>이 폰을 쓰는 사람은?</b></div>
-        <div className="row-inline pad-row">
-          {[0, 1].map(i => <button key={i} className={`chip ${myIdx === i ? 'on' : ''}`} onClick={() => setMyIdx(i)}>{t.people[i] || (i === 0 ? '첫 번째' : '두 번째')}</button>)}
-        </div>
-        <div className="row muted small">수정 기록과 정산에 이름이 쓰여요.</div>
+        {t.people.length > 1 && <>
+          <div className="row"><b>이 폰을 쓰는 사람은?</b></div>
+          <div className="row-inline pad-row wrap">
+            {t.people.map((name, i) => <button key={i} className={`chip ${myIdx === i ? 'on' : ''}`} onClick={() => setMyIdx(i)}>{name || `${i + 1}번째`}</button>)}
+          </div>
+        </>}
+        <div className="row muted small">수정 기록과 정산에 이름이 쓰여요. 나중에 여행 설정에서 사람을 더하거나 뺄 수 있어요.</div>
       </div>
     );
   }
@@ -143,7 +158,7 @@ export default function TripSetup({ first, onDone, onCancel }) {
         )}
         <div className="box">
           <Field label="총 예산"><input inputMode="numeric" value={total ? Number(total).toLocaleString('ko-KR') : ''} onChange={e => setTotal(num(e.target.value))} placeholder="선택 · 예: 3,000,000" /><span className="muted">원</span></Field>
-          <div className="row muted small">두 사람 합계. 분류별 예산은 나중에 예산 → 설정에서 나눌 수 있어요.</div>
+          <div className="row muted small">모두의 합계. 분류별 예산은 나중에 예산 → 설정에서 나눌 수 있어요.</div>
         </div>
       </>
     );

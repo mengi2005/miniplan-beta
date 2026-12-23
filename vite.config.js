@@ -12,7 +12,7 @@ export default defineConfig({
       manifest: {
         name: '미니플랜',
         short_name: '미니플랜',
-        description: '둘이 함께 쓰는 여행 일정·지도·예약·예산',
+        description: '함께 쓰는 여행 일정·지도·예약·예산',
         lang: 'ko',
         theme_color: '#F5FAFF',
         background_color: '#F5FAFF',

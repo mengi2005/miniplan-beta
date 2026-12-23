@@ -106,7 +106,7 @@ export default function BookingEdit({ initial, onClose, onDeleted }) {
         </Field>
         {amountNum(b.amount) > 0 && b.currency !== 'KRW' && <div className="row muted small">원화 약 {won(amountNum(b.amount) * B.rate(b.currency))}원</div>}
         <Field label="결제">
-          <span className="row-inline">{people.map(p => <button key={p} className={`chip ${b.payer === p ? 'on' : ''}`} onClick={() => set({ payer: b.payer === p ? '' : p })}>{p}</button>)}</span>
+          <span className="row-inline wrap">{people.map(p => <button key={p} className={`chip ${b.payer === p ? 'on' : ''}`} onClick={() => set({ payer: b.payer === p ? '' : p })}>{p}</button>)}</span>
         </Field>
         <Field label="지출에 기록"><input type="checkbox" checked={!!b.to_expense} onChange={e => set({ to_expense: e.target.checked })} /></Field>
         <div className="row muted small">{b.to_expense ? '저장하면 예산 → 지출 기록에 자동으로 들어가요. 예약을 고치거나 지우면 지출도 같이 바뀌어요.' : '지출 기록에 넣지 않아요.'}</div>

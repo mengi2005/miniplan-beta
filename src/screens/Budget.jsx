@@ -34,9 +34,10 @@ export function useBudget() {
 
 export default function Budget() {
   const [tab, setTab] = useState('summary');
+  const n = useStore().people.length;
   return (
     <div className="budget">
-      <header className="head"><div><h2>예산</h2><div className="sub">2인 기준 · 원화 환산</div></div></header>
+      <header className="head"><div><h2>예산</h2><div className="sub">{n}인 기준 · 원화 환산</div></div></header>
       <div className="seg2">
         {[['summary', '요약'], ['food', '식비'], ['list', '지출 기록'], ['settle', '정산'], ['settings', '설정']].map(([k, l]) => (
           <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>
@@ -136,7 +137,7 @@ function Summary({ onFood }) {
       </div>
       <div className="duo">
         <div className="mini" onClick={onFood} role="button"><small>식비 · {city || '-'} ›</small><b>{won(fb - fs)}원 남음</b><span>예산 {won(fb)} · 쓴 돈 {won(fs)}</span></div>
-        <div className="mini"><small>1인당 쓴 돈</small><b>{won(B.spent / 2)}원</b><span>지출 {data.expenses.length}건</span></div>
+        <div className="mini"><small>1인당 쓴 돈</small><b>{won(B.spent / (B.cfg.people.length || 1))}원</b><span>지출 {data.expenses.length}건</span></div>
       </div>
       <div className="cat">
         <div className="cattitle">분류별</div>
@@ -228,7 +229,7 @@ function ExpenseSheet({ initial, onClose }) {
         <Field label="항목"><input value={e.item} onChange={x => set({ item: x.target.value })} placeholder="예: 점심 Paul" /></Field>
         <Field label="도시"><select value={e.city} onChange={x => set({ city: x.target.value })}>{B.cfg.cities.map(c => <option key={c}>{c}</option>)}</select></Field>
         <Field label="결제자">
-          <span className="row-inline">{B.cfg.people.map(p => <button key={p} className={`chip ${e.payer === p ? 'on' : ''}`} onClick={() => set({ payer: p })}>{p}</button>)}</span>
+          <span className="row-inline wrap">{B.cfg.people.map(p => <button key={p} className={`chip ${e.payer === p ? 'on' : ''}`} onClick={() => set({ payer: p })}>{p}</button>)}</span>
         </Field>
         <Field label="날짜"><input type="date" value={e.spent_on || ''} onChange={x => set({ spent_on: x.target.value })} /></Field>
         <Field label="정산완료"><input type="checkbox" checked={!!e.settled} onChange={x => set({ settled: x.target.checked })} /></Field>
@@ -240,30 +241,50 @@ function ExpenseSheet({ initial, onClose }) {
   );
 }
 
+// 여러 명 정산: 정산 안 한 지출을 n등분 → 많이 낸 사람에게 덜 낸 사람이 보냄 (보내는 횟수가 적게)
+export function settleUp(people, paidOf) {
+  const total = people.reduce((s, p) => s + paidOf(p), 0);
+  const share = total / (people.length || 1);
+  const bal = people.map(p => ({ p, v: paidOf(p) - share }));
+  const give = bal.filter(x => x.v < -0.5).map(x => ({ ...x, v: -x.v })).sort((a, b) => b.v - a.v);
+  const get = bal.filter(x => x.v > 0.5).sort((a, b) => b.v - a.v);
+  const moves = [];
+  let i = 0, j = 0;
+  while (i < give.length && j < get.length) {
+    const amt = Math.min(give[i].v, get[j].v);
+    if (amt >= 1) moves.push({ from: give[i].p, to: get[j].p, amt });
+    give[i].v -= amt; get[j].v -= amt;
+    if (give[i].v < 0.5) i++;
+    if (get[j].v < 0.5) j++;
+  }
+  return { total, share, bal, moves };
+}
+
 function Settle() {
   const { data, upsert } = useStore();
   const B = useBudget();
-  const [a, b] = B.cfg.people;
-  const open = data.expenses.filter(e => !e.settled && e.payer);
+  const people = B.cfg.people;
+  const open = data.expenses.filter(e => !e.settled && people.includes(e.payer));
   const paid = p => open.filter(e => e.payer === p).reduce((s, e) => s + B.krw(e), 0);
-  const total = paid(a) + paid(b);
-  const diff = paid(a) - total / 2;
   const all = p => data.expenses.filter(e => e.payer === p).reduce((s, e) => s + B.krw(e), 0);
+  const { share, moves } = settleUp(people, paid);
   const noPayer = data.expenses.filter(e => !e.payer);
+  const strangers = data.expenses.filter(e => e.payer && !people.includes(e.payer));
+  if (people.length < 2) return <div className="list"><div className="settle-card"><small>정산</small><b>혼자 하는 여행이라 정산할 게 없어요</b><p>사람을 더하려면 예산 → 설정 → 여행 설정에서 바꿔요.</p></div></div>;
   return (
     <div className="list">
       <div className="settle-card">
-        {Math.abs(diff) < 1
-          ? <><small>정산할 금액</small><b>정산할 것 없음</b></>
-          : <><small>정산할 금액</small><b>{diff > 0 ? `${b} → ${a}` : `${a} → ${b}`} {won(Math.abs(diff))}원</b></>}
-        <p>정산 안 한 지출 {open.length}건을 반반으로 나눈 금액이에요.</p>
-        {open.length > 0 && <button className="btn p" onClick={() => { if (confirm('정산 안 한 지출을 모두 "정산완료"로 바꿀까요?')) open.forEach(e => upsert('expenses', { ...e, settled: true })); }}>보냈어요 · 모두 정산완료</button>}
+        <small>정산할 금액 · {people.length}명이 똑같이 나눠요</small>
+        {moves.length === 0 ? <b>정산할 것 없음</b> : moves.map((m, i) => <b key={i} className="move">{m.from} → {m.to} {won(m.amt)}원</b>)}
+        <p>정산 안 한 지출 {open.length}건 · 1인당 {won(share)}원</p>
+        {open.length > 0 && <button className="btn p" onClick={() => { if (confirm('정산 안 한 지출을 모두 "정산완료"로 바꿀까요?')) open.forEach(e => upsert('expenses', { ...e, settled: true })); }}>다 보냈어요 · 모두 정산완료</button>}
       </div>
       <div className="cat flat">
         <div className="catrow"><div className="l">결제자<span>전체 낸 금액 · 아직 정산 안 한 금액</span></div></div>
-        {[a, b].map(p => <div key={p} className="catrow"><div className="l">{p}<span>{won(all(p))} · {won(paid(p))}</span></div></div>)}
+        {people.map(p => <div key={p} className="catrow"><div className="l">{p}<span>{won(all(p))} · {won(paid(p))}</span></div></div>)}
       </div>
       {noPayer.length > 0 && <p className="warn pad">결제자가 비어 있는 지출 {noPayer.length}건은 정산에서 빠져요.</p>}
+      {strangers.length > 0 && <p className="warn pad">여행 설정에 없는 사람이 결제한 지출 {strangers.length}건은 정산에서 빠져요.</p>}
     </div>
   );
 }
@@ -288,7 +309,7 @@ function BudgetSettings() {
     <div className="list">
       <div className="btns">
         <button className="btn s" onClick={openSetup}>여행 설정 (날짜·도시·통화·이름)</button>
-        <button className="btn s" onClick={openInvite}>짝꿍 초대 링크 보내기</button>
+        <button className="btn s" onClick={openInvite}>일행 초대 링크 보내기</button>
       </div>
       <div className="box">
         <Field label="총 목표"><input inputMode="numeric" value={won(cfg.total)} onChange={e => setCfg({ ...cfg, total: num(e.target.value) })} /></Field>

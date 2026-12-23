@@ -94,7 +94,7 @@ export default function Welcome({ onDone }) {
   if (!skipInstall) return (
     <div className="login">
       {head}
-      <p>둘이 함께 쓰는 여행 일정 앱이에요.<br /><b>먼저 홈 화면에 추가</b>해 주세요.</p>
+      <p>함께 쓰는 여행 일정 앱이에요. (1~6명)<br /><b>먼저 홈 화면에 추가</b>해 주세요.</p>
       <div className="wsteps">
         <div><span>1</span>화면 아래 공유 버튼 <b>□↑</b> 누르기</div>
         <div><span>2</span><b>홈 화면에 추가</b> → <b>추가</b></div>
@@ -108,10 +108,10 @@ export default function Welcome({ onDone }) {
   if (!mode) return (
     <div className="login">
       {head}
-      <p>둘이 함께 쓰는 여행 일정 앱이에요.</p>
+      <p>함께 쓰는 여행 일정 앱이에요. (1~6명)</p>
       <button className="btn p" onClick={() => setMode('invite')}>💌 초대 링크를 받았어요</button>
       <button className="btn s" onClick={() => setMode('new')}>🧳 여행을 새로 만들어요</button>
-      <p className="muted small">둘 중 한 사람만 여행을 만들고, 다른 사람은 초대 링크로 들어와요.</p>
+      <p className="muted small">한 사람만 여행을 만들고, 나머지는 초대 링크로 들어와요.</p>
     </div>
   );
 

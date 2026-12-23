@@ -149,7 +149,7 @@ export function StoreProvider({ children }) {
     // 도시 목록·도시별 일수는 여행 설정(숙소)에서 자동으로 만듦
     const cities = [...new Set(stays.map(s => s.city).filter(Boolean))];
     const cityNights = Object.fromEntries(cities.map(c => [c, stays.filter(s => s.city === c).reduce((n, s) => n + nights(s.from, s.to), 0)]));
-    const people = trip?.people?.length === 2 ? trip.people : ['나', '짝꿍'];
+    const people = trip?.people?.length ? trip.people : ['나']; // 1~6명
     return {
       data, upsert, remove, online, pending, syncing, sync, me, setMe, notify, toast, remote, loaded, loadError,
       setting, trip, days, stayFor, cities, cityNights, people,
